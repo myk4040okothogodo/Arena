@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121212">
+<title>M-PESA Tokenize · Early Pay</title>
+<meta name="description" content="Early Pay for creators: paid the day the work is approved, building a verified record that becomes a creator token. Interactive prototype, all data simulated.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121212;--card:#1f1f1f;--card2:#272727;--line:#2e2e2e;--txt:#f4f4f4;--mut:#a0a0a0;--g:#2fc173;--gt:#3dd683;--gbg:#16261c;--amber:#f5b83d;--ambg:#3a2c12;--blue:#8fb8ff;--bbg:#23304a;--red:#ff6474;--rbg:#3a1a1f;--orange:#f57314;--purple:#7c3aed}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;color:var(--txt);font-family:Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(ellipse at 50% 35%,#1f5a37 0%,#123821 38%,#0a1f12 75%,#06120a 100%) fixed #0a1f12}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:40px;padding:20px}
+
+/* side panels (desktop only) */
+.side{width:230px;font-size:13px;line-height:1.5;color:#c9d6cd;align-self:center}
+.side h2{margin:0 0 4px;font-size:18px;color:#fff}
+.side h3{margin:16px 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8fbf9f}
+.side ol{padding-left:18px;margin:8px 0}.side li{margin-bottom:6px}
+.side b{color:#fff}
+.side .nbtn{display:block;width:100%;padding:10px;border-radius:10px;background:#0c2415cc;border:1px solid #2fc17388;color:#e6ffee;font-size:13px;margin-top:8px}
+.side .nbtn:hover{border-color:var(--g)}
+.qrbox{background:#fff;border-radius:12px;padding:10px;width:150px;margin-top:6px}.qrbox img,.qrbox svg{display:block;width:100%;height:auto}
+.small{font-size:11.5px;color:#8aa596}
+.ledger{width:280px;max-height:820px;display:flex;flex-direction:column}
+.ledger .lg{overflow-y:auto;scrollbar-width:thin;padding-right:4px}
+.ev{background:#0c2415cc;border:1px solid #1f4d2c;border-radius:12px;padding:10px 12px;margin-bottom:8px;animation:in .35s ease}
+.ev .lay{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gt)}
+.ev .lay.l2{color:#b9a3ff}.ev .lay.l3{color:var(--amber)}
+.ev b{display:block;font-size:13px;color:#fff;margin:2px 0}
+.ev small{display:block;color:#9fb5a7;font-size:12px}
+.ev .day{float:right;color:#7d9787;font-size:11px}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* phone */
+.phone{position:relative;width:393px;height:820px;max-height:calc(100vh - 40px);background:var(--bg);border-radius:40px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 8px #050505,0 0 0 10px #3a3a3a,0 0 90px 10px #2fc17333,0 30px 70px #000a}
+@media(max-width:1200px){.ledger{display:none}}
+@media(max-width:820px){.notes{display:none}.stage{padding:0}.phone{width:100%;height:100dvh;max-height:none;border-radius:0;box-shadow:none}}
+
+.demobar{flex:none;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;background:#0b0b0b;border-bottom:1px solid #222}
+.roles{flex:1;display:flex;background:#1b1b1b;border-radius:12px;padding:3px}
+.roles button{flex:1;padding:7px 4px;border-radius:9px;font-size:12.5px;font-weight:600;color:#888;white-space:nowrap}
+.roles button.on{background:var(--g);color:#06210f}
+.ib{flex:none;width:34px;height:34px;border-radius:10px;background:#1b1b1b;color:#bbb;font-size:15px;display:flex;align-items:center;justify-content:center}
+.hint{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#10180f;border-bottom:1px solid #1d2f20;font-size:12.5px;line-height:1.35;color:#cfe9d7}
+.hint .dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--gt);box-shadow:0 0 0 4px #2fc17333;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px #2fc17311}}
+.hint span{flex:1}
+.hint button{flex:none;font-size:12px;font-weight:700;color:#06210f;background:var(--g);border-radius:8px;padding:6px 10px}
+
+header{flex:none;display:flex;align-items:center;gap:10px;padding:16px 22px 10px}
+header h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em}
+header .bk{font-size:28px;line-height:1;color:var(--g);padding:0 8px 3px 0;margin-left:-4px}
+main{flex:1;overflow-y:auto;padding:6px 18px 24px;scrollbar-width:none;position:relative}
+main::-webkit-scrollbar{display:none}
+.fade{animation:in .28s ease}
+nav{flex:none;display:flex;background:var(--bg);border-top:1px solid #2a2a2a;padding:8px 6px calc(10px + env(safe-area-inset-bottom))}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;color:#cfcfcf}
+nav button i{font-style:normal;font-size:17px;width:58px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center}
+nav button.on{color:var(--g);font-weight:700}
+nav button.on i{background:#1d3a26}
+
+/* components */
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
+.card.hl{background:var(--gbg);border:1.5px solid var(--g)}
+.card.tap{cursor:pointer}
+.row{display:flex;align-items:center;gap:12px}
+.row .mid{flex:1;min-width:0}
+.t{font-weight:700;font-size:16px}
+.s{color:var(--mut);font-size:14px;line-height:1.4;margin-top:2px}
+.mut{color:var(--mut)}.gr{color:var(--g)}.am{color:var(--amber)}
+.big{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:4px 0}
+.big.gr{color:var(--g)}
+.av{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff}
+.badge{flex:none;display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:10px;background:#1d3a26;color:var(--gt);white-space:nowrap}
+.badge.am{background:var(--ambg);color:var(--amber)}.badge.bl{background:var(--bbg);color:var(--blue)}.badge.gy{background:#2c2c2c;color:#aaa}
+.go{color:var(--g);font-weight:700;font-size:16px;white-space:nowrap}
+.btn{display:block;width:100%;padding:16px;border-radius:30px;background:var(--g);color:#06210f;font-size:17px;font-weight:700;text-align:center;margin:4px 0 10px}
+.btn.ghost{background:transparent;border:1.5px solid #555;color:#eee}
+.btn[disabled]{opacity:.45;cursor:default}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #303030;font-size:15px}
+.ln:first-child{padding-top:2px}.ln:last-child{border-bottom:0;padding-bottom:2px}
+.ln>span:first-child{color:var(--mut)}
+.ln.tot>span{color:var(--txt)!important;font-weight:700}
+.ln .gr{color:var(--g)}
+.sec{font-weight:700;font-size:15px;margin:16px 2px 10px}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.sw{flex:none;width:52px;height:30px;border-radius:15px;background:#444;position:relative;transition:.2s}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#eee;transition:.2s}
+.sw.on{background:var(--g)}.sw.on::after{left:25px}
+.notif{display:flex;gap:14px;align-items:center;background:#252525;border-radius:18px;padding:14px 16px;margin-bottom:12px;cursor:pointer;animation:drop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
+.notif .ic{flex:none;width:44px;height:44px;border-radius:50%;background:#1d3a26;display:flex;align-items:center;justify-content:center;font-size:18px}
+.ck{display:flex;gap:14px;align-items:flex-start;font-size:15px;line-height:1.4;margin:14px 2px;color:#ddd;cursor:pointer}
+.ck input{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;border-radius:5px;background:#fff;margin:0;position:relative;cursor:pointer}
+.ck input:checked{background:var(--g)}
+.ck input:checked::after{content:"";position:absolute;left:8px;top:3px;width:6px;height:12px;border:solid #1a3a24;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.pinlbl{text-align:center;color:var(--mut);font-size:14px;margin:16px 0 10px}
+.pinbox{display:flex;justify-content:center;gap:12px}
+.pinbox i{width:44px;height:48px;border-radius:10px;background:#252525;border:1.5px solid #3a3a3a;display:flex;align-items:center;justify-content:center}
+.pinbox i.f::after{content:"";width:9px;height:9px;border-radius:50%;background:#fff}
+.pinbox i.cur{border-color:#fff}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 12px}
+.pad button{padding:12px;border-radius:12px;background:var(--card2);font-size:20px;font-weight:600}
+.pad button:active{background:#333}
+.tl{display:flex;gap:14px;margin:12px 0}
+.tl .b{flex:none;width:24px;height:24px;border-radius:7px;border:2.5px solid #555;margin-top:2px}
+.tl .b.done{background:var(--g);border-color:var(--g)}.tl .b.wait{border-color:var(--amber)}
+.tl .x{font-size:16px}.tl .x small{display:block;color:var(--mut);font-size:13.5px;margin-top:1px}
+.tl.off .x{color:#999}
+.okc{width:84px;height:84px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;margin:14px auto 14px;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.okc::after{content:"";width:16px;height:28px;border:solid #0f2a19;border-width:0 5px 5px 0;transform:rotate(45deg) translate(-2px,-3px)}
+.center{text-align:center}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:6px;background:linear-gradient(var(--g),var(--g)) 0/var(--p,50%) 100% no-repeat,#3a3a3a;border:1px solid #555;margin:14px 0 6px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--g);border:0;box-shadow:0 2px 6px #0008}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--g);border:0}
+.lblr{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:16px}
+.lblr b{font-size:24px}
+.tok{width:120px;height:120px;border-radius:50%;background:var(--g);color:#0f2a19;font-weight:800;font-size:28px;display:flex;align-items:center;justify-content:center;margin:6px auto 12px;box-shadow:0 0 40px #2fc17344}
+.split{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:12px 0 6px;background:#333}
+.split i{display:block;height:100%;transition:width .4s}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--mut)}.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.foot{text-align:center;color:var(--mut);font-size:13.5px;margin:4px 0 8px}
+.waiting{border:1.5px dashed #3a3a3a;background:transparent}
+
+/* sheet, toast, overlay */
+.sheetbg{position:absolute;inset:0;background:#000b;opacity:0;pointer-events:none;transition:.2s;z-index:20}
+.sheetbg.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#1a1a1a;border-radius:26px 26px 0 0;padding:12px 20px calc(20px + env(safe-area-inset-bottom));max-height:90%;overflow-y:auto;transform:translateY(105%);transition:.28s;z-index:21}
+.sheet.on{transform:none}
+.grip{width:40px;height:4px;background:#444;border-radius:2px;margin:0 auto 14px}
+.sheet h3{margin:0 0 6px;font-size:20px}
+.sheet ul{margin:8px 0 4px;padding-left:20px;color:#ccc;font-size:14.5px;line-height:1.5}.sheet li{margin-bottom:6px}
+.steps .tl{margin:10px 0}
+.toast{position:absolute;left:14px;right:14px;top:110px;background:#1d3a26;border:1px solid #2b6a3c;color:#dff7e8;padding:12px 14px;border-radius:14px;font-size:13.5px;line-height:1.4;z-index:30;transition:.3s;opacity:0;transform:translateY(-8px);pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.toast b{color:#fff}
+.busy{position:absolute;inset:0;z-index:40;background:#121212ee;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--mut);font-size:15px}
+.busy.on{display:flex}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid #1d3a26;border-top-color:var(--g);animation:sp .9s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+
+/* welcome */
+.login{position:absolute;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 20%,#1c3a27,#121212 60%);display:flex;flex-direction:column;padding:calc(40px + env(safe-area-inset-top)) 26px calc(30px + env(safe-area-inset-bottom));transition:opacity .4s}
+.login.gone{opacity:0;pointer-events:none}
+.login .mk{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;letter-spacing:.12em;color:var(--gt)}
+.login .mk i{width:36px;height:36px;border-radius:10px;background:var(--g);color:#0f2a19;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:18px}
+.login h1{font-size:40px;line-height:1.05;margin:auto 0 14px;letter-spacing:-.02em}
+.login h1 span{color:var(--g)}
+.login p{color:#c9c9c9;font-size:16px;line-height:1.5;margin:0 0 10px}
+.login .who{display:flex;gap:12px;align-items:center;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:16px;padding:12px 14px;margin:14px 0 20px}
+.login .tiny{text-align:center;color:#777;font-size:12px;margin-top:6px}
+
+body.bare{background:#121212!important}body.bare .stage{padding:0;display:block;min-height:0}body.bare .side{display:none}
+body.bare *{transition:none!important;animation:none!important}
+body.bare .demobar,body.bare .hint{display:none}
+body.bare .phone{box-shadow:none;border-radius:0;max-height:none;height:820px!important;width:393px!important;position:absolute;left:50%;margin-left:-196.5px;top:0}
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="side notes">
+    <h2>M-PESA Tokenize</h2>
+    <div>Early Pay prototype. Turning influence into an asset, starting with how creators get paid.</div>
+    <h3>Try it</h3>
+    <ol>
+      <li>As <b>Amani</b>, join Early Pay</li>
+      <li>Switch to <b>Agency</b> and confirm her campaign</li>
+      <li>Back as Amani, accept the offer with one <b>PIN</b></li>
+      <li>As Agency, approve the <b>payout run</b> to settle</li>
+      <li>As Amani, <b>mint</b> a creator token, then sell, borrow or simulate a payout</li>
+    </ol>
+    <button class="nbtn" onclick="resetAll()">↺ Reset demo</button>
+    <h3>Open on your phone</h3>
+    <div class="qrbox" id="qr"></div>
+    <p class="small">Prototype. All people, amounts and campaigns are simulated. Token features need CMA approval.</p>
+  </aside>
+
+  <div class="phone" id="phone">
+    <div class="demobar">
+      <div class="roles"><button id="rc" onclick="setRole('creator')">Creator · Amani</button><button id="ra" onclick="setRole('agency')">Agency · Kilele</button></div>
+      <button class="ib" title="Early Pay ledger" onclick="showLedger()">≡</button>
+      <button class="ib" title="Reset demo" onclick="resetAll()">↺</button>
+    </div>
+    <div class="hint" id="hint"></div>
+    <header id="hdr"></header>
+    <main id="view"></main>
+    <nav id="nav"></nav>
+    <div class="sheetbg" id="bg" onclick="closeSheet()"></div>
+    <div class="sheet" id="sheet"></div>
+    <div class="toast" id="toast"></div>
+    <div class="busy" id="busy"><div class="spin"></div><div id="busyt">Working…</div></div>
+    <div class="login" id="login">
+      <div class="mk"><i>⚡</i>M-PESA TOKENIZE</div>
+      <h1>Paid the day the work is <span>approved.</span></h1>
+      <p>Early Pay gets creators their campaign fee when the brand and agency approve, not 60–75 days later. Every payout builds a verified record, and that record becomes a creator token.</p>
+      <div class="who"><div class="av" style="background:var(--purple)">AW</div><div><div class="t">You are Amani W.</div><div class="s">A creator on Kilele Media's books</div></div></div>
+      <button class="btn" onclick="start()">Start the demo</button>
+      <div class="tiny">Prototype · all data simulated</div>
+    </div>
+  </div>
+
+  <aside class="side ledger">
+    <h2>Early Pay ledger</h2>
+    <div class="small" style="margin-bottom:10px">What the platform records as you go: the verified income record that the token is built on.</div>
+    <div class="lg" id="lg"></div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const K=n=>'KSh '+Math.round(n).toLocaleString('en-KE');
+const N=n=>Math.round(n).toLocaleString('en-KE');
+
+/* ---------- constants (match the deck) ---------- */
+const FEE=237500;                 // Safaricom 5G launch campaign fee
+const EP_FEE=FEE*0.02;            // 1% per 30 days x 60 days
+const ADV=FEE-EP_FEE;             // 232,750 paid today
+const BASE_EARN=3600000, BASE_N=14;
+const UNITS=10000;
+const DISC={1:.30,2:.35,3:.40,4:.45,5:.50};   // risk discount by term
+const SAVE_KEY='tokenize-demo-v1';
+
+/* ---------- state ---------- */
+function fresh(){return{
+  started:false, role:'creator',
+  nav:{creator:{tab:'home',stack:[]},agency:{tab:'approvals',stack:[]}},
+  opted:false, prefs:{ep:true,per:true,cover:true,credit:true},
+  camp:'awaiting',      // awaiting -> confirmed -> paid -> settled
+  direct:false,         // settled by the agency without Early Pay
+  run:false, day:0,
+  bal:18420, earn:BASE_EARN, n:BASE_N, extra:[],
+  mint:{share:20,years:3}, sell:1000,
+  tok:null, sim:null, log:[]
+}}
+let S=fresh(), STORY=false;
+function save(){if(STORY)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const x=JSON.parse(localStorage.getItem(SAVE_KEY));if(x&&x.nav)S=Object.assign(fresh(),x)}catch(e){}}
+
+function log(layer,title,sub){S.log.unshift({layer,title,sub,day:S.day})}
+
+/* ---------- navigation ---------- */
+const R=()=>S.nav[S.role];
+function cur(){const r=R();return r.stack.length?r.stack[r.stack.length-1]:r.tab}
+function go(v){R().stack.push(v);render(true)}
+function back(){R().stack.pop();render(true)}
+function tab(t){const r=R();r.tab=t;r.stack=[];render(true)}
+function setRole(r){S.role=r;closeSheet();render(true)}
+
+/* ---------- token maths ---------- */
+function valuation(share,years,earn){
+  const exp=earn*share/100*years, d=DISC[years], val=exp*(1-d);
+  return{exp,d,val,price:val/UNITS};
+}
+const creditLimit=()=>Math.floor(S.earn*0.0167/1000)*1000;
+function lockedUnits(){const t=S.tok;return t&&t.loan?Math.ceil(t.loan/(t.price*0.3)):0}
+function sellMax(){const t=S.tok;return Math.max(0,t.held-Math.max(UNITS/2,lockedUnits()))}
+function borrowAvail(){const t=S.tok;return Math.max(0,Math.floor(t.held*t.price*0.3/1000)*1000-(t.loan||0))}
+
+/* ---------- hint strip: tells the judge what to do next ---------- */
+function hint(){
+  const c=S.role==='creator', sw=(r,l)=>({l,f:()=>setRole(r)});
+  if(c&&!S.opted)return{t:"Kilele Media added Amani. Choose what to turn on."};
+  if(c&&!S.prefs.ep&&S.camp!=='settled')return{t:"Early Pay is off. Turn it on from Home to get paid early."};
+  if(c&&S.camp==='awaiting')return{t:"No offer yet: the agency hasn't confirmed the work.",a:sw('agency','Agency →')};
+  if(!c&&S.camp==='awaiting')return{t:"Tick that the client approved Amani's work, then confirm."};
+  if(!c&&S.camp==='confirmed')return{t:"Confirmed. Amani now has an Early Pay offer.",a:sw('creator','Amani →')};
+  if(c&&S.camp==='confirmed')return{t:"Open the Early Pay offer and accept with your PIN."};
+  if(c&&S.camp==='paid')return{t:"Paid today. The agency settles on its usual date.",a:sw('agency','Agency →')};
+  if(!c&&S.camp==='paid')return{t:"60 days on: open Payouts and approve the run, as today."};
+  if(!c&&S.camp==='settled')return{t:"Settled. Amani's record has grown.",a:sw('creator','Amani →')};
+  if(c&&!S.tok)return{t:"Settled and recorded. Mint Amani's creator token.",a:{l:'Token →',f:()=>{tab('token')}}};
+  return{t:"Sell a fraction, borrow against it, or simulate a payout."};
+}
+
+/* ---------- views: creator ---------- */
+const V={};
+V.join=()=>({title:'Join Early Pay',nonav:true,body:`
+  <div class="card row"><div class="av" style="background:var(--orange)">KM</div><div class="mid"><div class="t">Kilele Media added you</div><div class="s">Set up how you get paid for their campaigns</div></div></div>
+  <div class="card ${S.prefs.ep?'hl':''}">
+    <div class="toggle"><div><div class="t">Early Pay</div><div class="s">Paid as soon as your work is approved, not 60–75 days later</div></div><button class="sw ${S.prefs.ep?'on':''}" onclick="pref('ep')"></button></div>
+    <div class="toggle" style="margin-top:14px"><div class="s" style="margin:0">Pay me per approved deliverable</div><button class="sw ${S.prefs.per?'on':''}" onclick="pref('per')"></button></div>
+  </div>
+  <div class="card toggle"><div><div class="t">Earnings cover</div><div class="s">Protects your income if a campaign is cancelled or an account is lost. Small premium from each payout</div></div><button class="sw ${S.prefs.cover?'on':''}" onclick="pref('cover')"></button></div>
+  <div class="card toggle"><div><div class="t">Creator credit</div><div class="s">A credit limit set by your verified earnings</div></div><button class="sw ${S.prefs.credit?'on':''}" onclick="pref('credit')"></button></div>
+  <button class="btn" onclick="optIn()">Save and continue</button>
+  <div class="foot">You can change these any time</div>`});
+
+V.home=()=>{
+  let ep='';
+  if(!S.prefs.ep&&S.camp!=='settled')ep=`<div class="card"><div class="toggle"><div><div class="t">Early Pay is off</div><div class="s">Turn it on to be paid when work is approved</div></div><button class="sw" onclick="pref('ep');render()"></button></div></div>`;
+  else if(S.camp==='awaiting')ep=`<div class="card waiting"><div class="t">Early Pay for creators</div><div class="s">Nothing ready yet. We'll tell you the moment an agency confirms approved work.</div><div class="row" style="margin-top:12px"><div class="mid s" style="margin:0">Safaricom 5G launch · Kilele Media</div><span class="badge bl">In review</span></div></div>`;
+  else if(S.camp==='confirmed')ep=`<div class="card hl tap" onclick="go('offer')"><div class="row"><div class="mid t">Early Pay for creators</div><span class="badge">1 READY</span></div><div class="row" style="margin-top:8px"><div class="mid"><div class="s">Available today</div><div class="t" style="font-size:26px;font-weight:800">${K(ADV)}</div></div><span class="go">Open ›</span></div></div>`;
+  else if(S.camp==='paid')ep=`<div class="card tap" onclick="go('track')"><div class="row"><div class="mid t">Paid early</div><span class="badge am">Awaiting settlement</span></div><div class="row" style="margin-top:8px"><div class="mid"><div class="t" style="font-size:22px">${K(ADV)}</div><div class="s">Kilele Media settles in about 60 days · nothing to do</div></div><span class="go">Track ›</span></div></div>`;
+  else ep=`<div class="card tap" onclick="go('track')"><div class="row"><div class="mid t">Early Pay for creators</div><span class="badge">All settled</span></div><div class="s" style="margin-top:6px">Safaricom 5G launch is closed and on your record. New offers appear here.</div></div>`;
+  const notif=S.camp==='confirmed'&&S.prefs.ep?`<div class="notif" onclick="go('offer')"><div class="ic">⚡</div><div><b>Early Pay · now</b><div style="font-size:14.5px;line-height:1.35;margin-top:2px">Kilele Media confirmed your campaign. Get <b>${K(ADV)}</b> today.</div></div></div>`:'';
+  const tok=S.tok?`<div class="card hl tap" onclick="tab('token')"><div class="row"><div class="mid"><div class="t">My creator token · AMNI</div><div class="s">${N(S.tok.held)} units · worth ${K(S.tok.held*S.tok.price)}</div></div><span class="go">View ›</span></div></div>`:'';
+  return{title:'M-PESA',body:`${notif}
+  <div class="card"><div class="s">M-PESA balance</div><div class="big">${K(S.bal)}</div></div>
+  ${ep}
+  <div class="card tap" onclick="tab('earnings')"><div class="row"><div class="mid"><div class="t">My earnings</div><div class="s">${S.n} verified campaigns</div></div><span class="go">View ›</span></div></div>
+  ${tok}`};
+};
+
+V.offer=()=>({title:'Early Pay',back:true,body:`
+  <div class="card row"><div class="av" style="background:var(--orange)">KM</div><div class="mid"><div class="t">Kilele Media</div><div class="s">Approved today · Safaricom 5G launch</div></div><span class="badge">Approved</span></div>
+  <div class="card"><div class="s">You get today</div><div class="big gr">${K(ADV)}</div><div class="s">Paid to your M-PESA as soon as you accept</div></div>
+  <div class="card">
+    <div class="ln"><span>Your campaign fee</span><span>${K(FEE)}</span></div>
+    <div class="ln"><span>Fee: 1% per 30 days × 60 days</span><span>− ${K(EP_FEE)}</span></div>
+    <div class="ln tot"><span>You receive</span><span>${K(ADV)}</span></div>
+  </div>
+  <div class="card">
+    <div class="ln"><span>Who repays</span><span>Kilele Media</span></div>
+    <div class="ln"><span>If they pay early</span><span class="gr">Unused days refunded</span></div>
+    <div class="ln"><span>If they pay late</span><span class="gr">No extra cost</span></div>
+  </div>
+  <button class="btn" onclick="go('accept')">Get ${K(ADV)} now</button>`});
+
+let PIN='', PINCTX=null;
+function pinUI(){return`<div class="pinlbl">Enter your M-PESA PIN</div><div class="pinbox" id="pinbox">${[0,1,2,3].map(i=>`<i class="${i<PIN.length?'f':''} ${i===PIN.length?'cur':''}"></i>`).join('')}</div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button onclick="pk('${k}')">${k}</button>`).join('')}</div>`}
+function pk(k){if(k==='⌫')PIN=PIN.slice(0,-1);else if(PIN.length<4)PIN+=k;
+  const b=$('#pinbox');if(b)b.innerHTML=[0,1,2,3].map(i=>`<i class="${i<PIN.length?'f':''} ${i===PIN.length?'cur':''}"></i>`).join('');updOk()}
+function updOk(){const b=$('#pinok');if(b&&PINCTX)b.disabled=!(PIN.length===4&&PINCTX.ready())}
+
+V.accept=()=>{PIN='';PINCTX={ready:()=>$('#c1')&&$('#c1').checked&&$('#c2').checked,done:acceptEP};
+  return{title:'Before you accept',back:true,body:`
+  <div class="card"><div class="t">You would only owe us if</div>
+    <div class="s" style="margin-top:6px">• The client cancels or claws back the campaign<br>• Kilele Media pays the money to you directly</div>
+    <div class="s" style="margin-top:8px">${S.prefs.cover?'Your Earnings cover pays it if a campaign is cancelled.':'Turn on Earnings cover and it pays this if a campaign is cancelled.'} If Kilele pays you directly, it's set off against your next payout. We never contact your audience or brands.</div></div>
+  <label class="ck"><input type="checkbox" id="c1" onchange="updOk()">I agree to the Early Pay terms for this campaign</label>
+  <label class="ck"><input type="checkbox" id="c2" onchange="updOk()">Use my payout history to set my fee and limit</label>
+  ${pinUI()}
+  <button class="btn" id="pinok" disabled onclick="PINCTX.done()">Confirm</button>`}};
+
+V.track=()=>{
+  const st=S.camp, early=!S.direct;
+  const head=st==='paid'?`<div class="okc"></div><div class="center"><div class="t" style="font-size:24px">${K(ADV)} sent</div><div class="s">to your M-PESA · same day as approval</div></div>`
+    :`<div class="okc"></div><div class="center"><div class="t" style="font-size:24px">Campaign closed</div><div class="s">${early?'Kilele Media settled with Early Pay':'Kilele Media paid you on the usual date'} · on your record</div></div>`;
+  const steps=early?[
+    ['done','Approved by the client and agency','Day 0'],
+    ['done','Early Pay sent to you','Same day · '+K(ADV)],
+    [st==='settled'?'done':'wait',st==='settled'?'Kilele Media settled':'Waiting for Kilele Media to settle',st==='settled'?'Day 60 · paid to the Early Pay paybill':'Expected in about 60 days · nothing for you to do'],
+    [st==='settled'?'done':'','Closed','Your record updates']]
+   :[['done','Approved by the client and agency','Day 0'],['done','Paid by Kilele Media','Day 60 · '+K(FEE)+' to your M-PESA'],['done','Closed','Your record updates']];
+  return{title:'Early Pay',back:true,body:`${head}
+  <div class="card" style="margin-top:22px"><div class="t" style="font-size:15px">Safaricom 5G launch · Kilele Media</div>
+  ${steps.map(s=>`<div class="tl ${s[0]?'':'off'}"><div class="b ${s[0]}"></div><div class="x">${s[1]}<small>${s[2]}</small></div></div>`).join('')}</div>
+  <button class="btn ghost" onclick="tab('earnings')">See my earnings</button>`};
+};
+
+V.earnings=()=>{
+  const cs=[];
+  S.extra.forEach(e=>cs.push([e.name,e.sub,e.amt,'Settled','']));
+  if(S.camp==='awaiting')cs.push(['Safaricom 5G launch','Kilele Media · in review',FEE,'In review','bl']);
+  else cs.push(['Safaricom 5G launch','Kilele Media · '+(S.direct?'paid on the usual date':S.camp==='confirmed'?'approved':'paid on approval'),FEE,S.camp==='settled'?'Settled':S.camp==='paid'?'Paid early':'Approved',S.camp==='paid'?'am':'']);
+  cs.push(['Bank account promo','Kilele Media · 3 deliverables',142500,'Settled','']);
+  cs.push(['Data bundle giveaway','Wowzi · 2 deliverables',95000,'Settled','']);
+  const tokc=S.tok?`<div class="card hl tap" onclick="tab('token')"><div class="row"><div class="mid"><div class="t">Creator token · AMNI</div><div class="s">${N(S.tok.held)} units · ${K(S.tok.held*S.tok.price)}</div></div><span class="go">View ›</span></div></div>`
+    :`<div class="card hl tap" onclick="tab('token')"><div class="row"><div class="mid"><div class="t">Creator token</div><div class="s">You're eligible: 12 months of verified income</div></div><span class="go">Explore ›</span></div></div>`;
+  return{title:'My earnings',body:`
+  <div class="card"><div class="s">Verified earnings, last 12 months</div><div class="big">${K(S.earn)}</div><div class="s">From ${S.n} approved campaigns across 3 agencies</div></div>
+  <div class="card ${S.prefs.credit?'hl':''} row"><div class="mid"><div class="t">Creator credit</div><div class="s">${S.prefs.credit?'Based on your verified earnings':'Turned off'}</div></div>${S.prefs.credit?`<div style="text-align:right"><div class="s">Limit</div><div class="t" style="font-size:24px;font-weight:800">${K(creditLimit())}</div></div>`:`<button class="sw" onclick="pref('credit');render()"></button>`}</div>
+  <div class="card row"><div class="mid"><div class="t">Earnings cover</div><div class="s">${S.prefs.cover?'Active on your campaigns':'Not active'}</div></div>${S.prefs.cover?'<span class="badge">Covered</span>':`<button class="sw" onclick="pref('cover');render()"></button>`}</div>
+  ${tokc}
+  <div class="sec">Recent campaigns</div>
+  ${cs.map(c=>`<div class="card row ${c[0]==='Safaricom 5G launch'&&S.camp!=='awaiting'?'tap':''}" ${c[0]==='Safaricom 5G launch'&&(S.camp==='paid'||S.camp==='settled')?`onclick="go('track')"`:c[0]==='Safaricom 5G launch'&&S.camp==='confirmed'?`onclick="go('offer')"`:''}><div class="mid"><div class="t" style="font-size:15.5px">${c[0]}</div><div class="s">${c[1]}</div></div><div style="text-align:right"><div>${K(c[2])}</div><span class="badge ${c[4]}">${c[3]}</span></div></div>`).join('')}`};
+};
+
+V.mint=()=>{const m=S.mint;return{title:'Mint a creator token',back:R().stack.length>0,body:`
+  <div class="card s" style="margin-top:0">Your token is a share of your future campaign income, valued from your verified record.</div>
+  <div class="card">
+    <div class="lblr">Share of income <b id="mshare">${m.share}%</b></div>
+    <input type="range" min="5" max="40" step="5" value="${m.share}" oninput="setMint('share',this)">
+    <div class="lblr" style="margin-top:8px">For <b id="myears">${m.years} years</b></div>
+    <input type="range" min="1" max="5" step="1" value="${m.years}" oninput="setMint('years',this)">
+  </div>
+  <div class="card">
+    <div class="ln"><span>Verified income, 12 months</span><span>${K(S.earn)}</span></div>
+    <div class="ln"><span>Expected income shared</span><span id="mexp"></span></div>
+    <div class="ln"><span>Risk discount</span><span id="mdisc"></span></div>
+    <div class="ln tot"><span>Token value</span><span class="gr" id="mval" style="color:var(--g)!important"></span></div>
+    <div class="ln"><span>Units · price per unit</span><span id="mppu"></span></div>
+  </div>
+  <div class="s" id="mnote" style="margin:0 2px 14px"></div>
+  <button class="btn" onclick="mintSheet()">Mint ${N(UNITS)} units</button>`,after:updMint}};
+function setMint(k,el){S.mint[k]=+el.value;fill(el);updMint();save()}
+function fill(el){el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%')}
+function updMint(){const m=S.mint,v=valuation(m.share,m.years,S.earn);
+  $('#mshare').textContent=m.share+'%';$('#myears').textContent=m.years+(m.years>1?' years':' year');
+  $('#mexp').textContent=K(v.exp);$('#mdisc').textContent=Math.round(v.d*100)+'%';$('#mval').textContent=K(v.val);
+  $('#mppu').textContent=N(UNITS)+' · '+K(v.price);
+  $('#mnote').textContent=`Holders receive ${m.share}% of each campaign settlement for ${m.years} year${m.years>1?'s':''}, paid automatically through M-PESA.`}
+
+V.mytoken=()=>{const t=S.tok,sold=UNITS-t.held,mx=sellMax();S.sell=Math.min(S.sell,mx);
+  const sim=S.sim;
+  return{title:'My creator token',body:`
+  <div class="tok">AMNI</div>
+  <div class="center"><div class="t" style="font-size:22px">${N(t.held)} of ${N(UNITS)} units</div><div class="s">Worth ${K(t.held*t.price)} · ${K(t.price)} per unit</div></div>
+  <div class="split" style="margin-top:16px"><i style="width:${(t.held-lockedUnits())/UNITS*100}%;background:var(--g)"></i><i style="width:${lockedUnits()/UNITS*100}%;background:var(--amber)"></i><i style="width:${sold/UNITS*100}%;background:#8b6cff"></i></div>
+  <div class="legend"><span><i style="background:var(--g)"></i>You hold</span>${lockedUnits()?'<span><i style="background:var(--amber)"></i>Locked as collateral</span>':''}${sold?'<span><i style="background:#8b6cff"></i>Investors</span>':''}</div>
+  <div class="card" style="margin-top:14px"><div class="t">Sell a fraction</div>
+    ${mx>0?`<div class="s">Units to sell to investors: <b id="sellu">${N(S.sell)}</b></div>
+    <input type="range" min="0" max="${mx}" step="100" value="${S.sell}" oninput="setSell(this)">
+    <button class="btn ghost" id="sellb" onclick="sellSheet()" ${S.sell?'':'disabled'}>Sell for ${K(S.sell*t.price)}</button>
+    <div class="s">You keep at least half your token.</div>`:`<div class="s">You've sold all you can: you keep at least half, plus anything locked as collateral.</div>`}
+  </div>
+  <div class="card"><div class="row"><div class="mid t">Borrow against it</div><div class="s" style="margin:0">up to 30% of what you keep</div></div>
+    ${t.loan?`<div class="ln" style="margin-top:8px"><span>Loan outstanding</span><span>${K(t.loan)}</span></div><div class="s">Repaid from your share of each settlement. ${N(lockedUnits())} units locked in the vault.</div>`:''}
+    <div class="row" style="margin-top:8px"><div class="mid s" style="margin:0">Available</div><div class="t" style="font-size:24px;font-weight:800">${K(borrowAvail())}</div></div>
+    <button class="btn ghost" style="margin-top:12px" onclick="borrowSheet()" ${borrowAvail()?'':'disabled'}>Borrow ${K(borrowAvail())}</button>
+  </div>
+  <div class="card"><div class="row"><div class="mid t">Payouts to holders</div><button class="go" style="font-size:15px" onclick="simulate()">Simulate a settlement</button></div>
+    ${sim?`<div style="margin-top:8px"><div class="ln"><span>New campaign settled</span><span>${K(sim.amt)}</span></div>
+    <div class="ln"><span>${t.share}% to holders</span><span>${K(sim.pool)}</span></div>
+    <div class="ln"><span>To you (${N(sim.held)} units)</span><span class="gr">${K(sim.you)}</span></div>
+    ${sim.inv?`<div class="ln"><span>To investors (${N(UNITS-sim.held)} units)</span><span>${K(sim.inv)}</span></div>`:''}
+    ${sim.repay?`<div class="ln"><span>Loan repayment</span><span>− ${K(sim.repay)}</span></div>`:''}
+    <div class="ln tot"><span>You receive on M-PESA</span><span class="gr" style="color:var(--g)!important">${K(sim.net)}</span></div></div>`
+    :`<div class="s" style="margin-top:6px">Each time a campaign settles, ${t.share}% is split across all units and paid through M-PESA.</div>`}
+    <div class="s" style="margin-top:8px">Paid out to holders so far: ${K(t.paid)}</div>
+  </div>
+  <div class="card s">${t.share}% of income for ${t.years} year${t.years>1?'s':''} · held in trust · only KYC'd, M-PESA-linked wallets can hold AMNI.</div>`,
+  after:()=>document.querySelectorAll('main input[type=range]').forEach(fill)}};
+function setSell(el){S.sell=+el.value;fill(el);$('#sellu').textContent=N(S.sell);const b=$('#sellb');b.textContent='Sell for '+K(S.sell*S.tok.price);b.disabled=!S.sell}
+
+/* ---------- views: agency ---------- */
+V.approvals=()=>{
+  const st=S.camp, done=st!=='awaiting';
+  const badge=st==='awaiting'?'<span class="badge am">Awaiting</span>':st==='confirmed'?'<span class="badge">Confirmed</span>':st==='paid'?'<span class="badge">Paid early</span>':'<span class="badge gy">Settled</span>';
+  const foot=st==='awaiting'?`<label class="ck" style="margin:14px 0"><input type="checkbox" id="ac" onchange="$('#acb').disabled=!this.checked">The client has approved this work. We will pay this amount to the Early Pay paybill.</label>
+    <button class="btn" id="acb" disabled onclick="agencyConfirm()" style="margin-bottom:0">Confirm campaign</button>`
+    :`<div class="s" style="margin-top:12px">${st==='confirmed'?'Amani has been offered Early Pay. Nothing changes for you until your usual pay date.':st==='paid'?'Amani took Early Pay and was paid today. Pay this campaign to the Early Pay paybill on your usual date.':'Settled to the Early Pay paybill. Advance closed.'}</div>`;
+  return{title:'Early Pay · Agency',body:`
+  <div class="s" style="margin:0 2px 14px">Confirm the client has approved the work so the creator can be paid now.</div>
+  <div class="card ${done?'':'hl'}">
+    <div class="row"><div class="av" style="background:var(--purple)">AW</div><div class="mid"><div class="t">Amani W.</div><div class="s">0712 ••• 123 · verified</div></div>${badge}</div>
+    <div style="margin-top:12px">
+      <div class="ln"><span>Campaign</span><span>Safaricom 5G launch</span></div>
+      <div class="ln"><span>Creator fee due</span><span>${K(FEE)}</span></div>
+      <div class="ln"><span>Expected pay date</span><span>${S.run?'Paid':'In 60 days'}</span></div>
+    </div>${foot}
+  </div>
+  <div class="card row"><div class="mid"><div class="t">Wanjiku M.</div><div class="s">Home Fibre reels</div></div><span class="badge bl">In review</span></div>
+  <div class="s" style="margin:4px 2px">You see the creator, the fee due and the date. No rates, contracts or client terms.</div>`};
+};
+
+V.payouts=()=>{
+  const st=S.camp, total=FEE+171000+118750;
+  const amani=st==='awaiting'?{to:'Needs approval first',cls:'',c:'mut'}
+    :st==='confirmed'?{to:"→ Pay to creator's M-PESA",cls:'',c:'mut'}
+    :st==='paid'?{to:'→ Pay to Early Pay paybill (paid early)',cls:'hl',c:'gr'}
+    :{to:S.direct?"✓ Paid to creator's M-PESA":'✓ Paid to Early Pay paybill · advance closed',cls:S.direct?'':'hl',c:'gr'};
+  const others=[['Wanjiku M.',171000],['Kevin O.',118750]];
+  return{title:'Payouts',body:`
+  <div class="card row"><div class="mid"><div class="s">${S.run?'Payout run approved':'Payout run · your usual pay date'}</div><div class="big">${K(total)}</div></div><span class="badge ${S.run?'':'bl'}">${S.run?'Paid':'3 payees'}</span></div>
+  <div class="card ${amani.cls}"><div class="row"><div class="mid t">Amani W.</div><div>${K(FEE)}</div></div><div class="s ${amani.c}" style="margin-top:6px">${amani.to}</div></div>
+  ${others.map(o=>`<div class="card"><div class="row"><div class="mid t">${o[0]}</div><div>${K(o[1])}</div></div><div class="s" style="margin-top:6px">${S.run?"✓ Paid to creator's M-PESA":"→ Pay to creator's M-PESA"}</div></div>`).join('')}
+  ${S.run?`<div class="foot">Done. Same run, same step as today: only the destination for Amani changed.</div>`
+    :st==='awaiting'?`<button class="btn" disabled>Approve payout run</button><div class="foot">Confirm Amani's campaign under Approvals first.</div>`
+    :`<button class="btn" onclick="approveRun()">Approve payout run</button><div class="foot">Demo: jumps 60 days ahead to your usual pay date.</div>`}`};
+};
+
+/* ---------- actions ---------- */
+function pref(k){S.prefs[k]=!S.prefs[k];save();render()}
+function optIn(){S.opted=true;
+  const on=Object.entries({ep:'Early Pay',cover:'Earnings cover',credit:'Creator credit'}).filter(([k])=>S.prefs[k]).map(x=>x[1]);
+  log(1,'Creator joined Early Pay','Amani W. via Kilele Media · '+(on.join(', ')||'nothing turned on'));
+  R().tab='home';R().stack=[];render(true);
+  if(S.camp==='awaiting')setTimeout(()=>toast("You're set up. Offers appear here as soon as an agency confirms your work."),300)}
+function agencyConfirm(){S.camp='confirmed';S.earn+=FEE;S.n+=1;
+  log(1,'Approval event received','Kilele Media · Safaricom 5G launch · '+K(FEE));
+  log(1,'Eligibility checked, offer made','Fee '+K(EP_FEE)+' (1% per 30 days × 60) · offer '+K(ADV));
+  render(true);toast('<b>Confirmed.</b> Amani has been offered Early Pay. Switch to Amani to see it.')}
+function acceptEP(){busy('Sending to your M-PESA…',1300,()=>{
+  S.camp='paid';S.bal+=ADV;
+  log(1,'M-PESA B2C sent','Early Pay → Amani W. 0712•••123 · '+K(ADV));
+  log(1,'Campaign recorded in the ledger','Awaiting settlement from Kilele Media');
+  R().stack=['track'];render(true);
+  toast(`<b>${code()} Confirmed.</b> You have received ${K(ADV)} from EARLY PAY for Safaricom 5G launch. New M-PESA balance is ${K(S.bal)}.`,5200)})}
+function approveRun(){busy('Approving payout run…',1100,()=>{
+  S.run=true;S.day=60;
+  if(S.camp==='paid'){log(1,'Settlement received','Kilele Media → Early Pay paybill · '+K(FEE));log(1,'Advance closed, record updated',S.n+' campaigns · '+K(S.earn)+' verified');}
+  else{S.direct=true;S.bal+=FEE;log(1,'Paid by agency on the usual date','Kilele Media → Amani W. · '+K(FEE));log(1,'Record updated',S.n+' campaigns · '+K(S.earn)+' verified');}
+  S.camp='settled';render(true);toast('<b>Payout run approved.</b> '+K(FEE+171000+118750)+' paid to 3 payees.')})}
+
+function mintSheet(){const m=S.mint,v=valuation(m.share,m.years,S.earn);PIN='';
+  PINCTX={ready:()=>$('#sa').checked,done:doMint};
+  openSheet(`<div class="grip"></div><h3>Sign the income-share agreement</h3>
+  <div class="s">Signed with your M-PESA identity.</div>
+  <ul><li>Holders receive <b>${m.share}%</b> of each campaign settlement for <b>${m.years} year${m.years>1?'s':''}</b>.</li>
+  <li>A trust holds the agreement. Tokens are units in the trust.</li>
+  <li>${N(UNITS)} units at ${K(v.price)}, valued at ${K(v.val)}.</li>
+  <li>Only KYC'd wallets linked to M-PESA can hold them. Pilot in the CMA regulatory sandbox.</li></ul>
+  <label class="ck"><input type="checkbox" id="sa" onchange="updOk()">I agree to share ${m.share}% of my campaign income for ${m.years} year${m.years>1?'s':''}</label>
+  ${pinUI()}<button class="btn" id="pinok" disabled onclick="PINCTX.done()">Sign and mint</button>`)}
+function doMint(){const m=S.mint,v=valuation(m.share,m.years,S.earn);
+  const steps=[['Eligibility','12 months of verified, settled income'],['Valuation',K(v.val)+' from earnings and growth'],['Agreement','Signed · trust set up'],['Mint',N(UNITS)+' AMNI units to your wallet']];
+  const draw=n=>`<div class="grip"></div><h3>Minting your token</h3><div class="steps">${steps.map((s,i)=>`<div class="tl ${i<=n?'':'off'}"><div class="b ${i<n?'done':i===n?'wait':''}"></div><div class="x">${s[0]}<small>${s[1]}</small></div></div>`).join('')}</div><div class="s">CreatorToken · ERC-3643 permissioned security token on a permissioned EVM ledger.</div>`;
+  let i=0;$('#sheet').innerHTML=draw(0);
+  const t=setInterval(()=>{i++;$('#sheet').innerHTML=draw(i);if(i>=steps.length){clearInterval(t);
+    S.tok={share:m.share,years:m.years,price:v.price,held:UNITS,loan:0,paid:0};
+    log(2,'CreatorToken minted','AMNI · '+N(UNITS)+' units @ '+K(v.price)+' · '+m.share+'% for '+m.years+'y');
+    setTimeout(()=>{closeSheet();R().tab='token';R().stack=[];render(true);toast('<b>Minted.</b> '+N(UNITS)+' AMNI units are in your wallet.')},500)}},550)}
+function sellSheet(){const u=S.sell,t=S.tok;PIN='';PINCTX={ready:()=>true,done:()=>{closeSheet();busy('Selling on the licensed venue…',1100,()=>{
+    t.held-=u;S.bal+=u*t.price;S.sell=Math.min(1000,sellMax());
+    log(3,'Fraction sold','AMNI '+N(u)+' units to investors · '+K(u*t.price));render();
+    toast('<b>Sold.</b> '+K(u*t.price)+' paid to your M-PESA.')})}};
+  openSheet(`<div class="grip"></div><h3>Sell ${N(u)} units</h3><div class="s">Investors who buy will receive their share of every future settlement.</div>
+  <div class="card" style="margin-top:12px;background:#222"><div class="ln"><span>Units</span><span>${N(u)} of ${N(t.held)}</span></div><div class="ln"><span>Price per unit</span><span>${K(t.price)}</span></div><div class="ln tot"><span>You receive</span><span>${K(u*t.price)}</span></div></div>
+  ${pinUI()}<button class="btn" id="pinok" disabled onclick="PINCTX.done()">Confirm sale</button>`)}
+function borrowSheet(){const a=borrowAvail(),t=S.tok;PIN='';PINCTX={ready:()=>true,done:()=>{closeSheet();busy('Locking units in the vault…',1100,()=>{
+    t.loan+=a;S.bal+=a;S.sell=Math.min(S.sell,sellMax());
+    log(3,'Loan against token','Vault locks '+N(lockedUnits())+' AMNI units · '+K(a)+' to M-PESA');render();
+    toast('<b>Borrowed.</b> '+K(a)+' sent to your M-PESA.')})}};
+  openSheet(`<div class="grip"></div><h3>Borrow ${K(a)}</h3><div class="s">Your units are locked in a vault as collateral. The loan is repaid from your share of each settlement.</div>
+  <div class="card" style="margin-top:12px;background:#222"><div class="ln"><span>Loan</span><span>${K(a)}</span></div><div class="ln"><span>Collateral</span><span>${N(Math.ceil((t.loan+a)/(t.price*.3)))} AMNI units</span></div><div class="ln"><span>Repaid from</span><span>Your settlements</span></div></div>
+  ${pinUI()}<button class="btn" id="pinok" disabled onclick="PINCTX.done()">Confirm loan</button>`)}
+const BRANDS=['EABL Tusker Fest','Airtel data promo','ABSA savings drive','Equity app launch','Safaricom Fuliza'];
+function simulate(){const t=S.tok,amt=200000,pool=amt*t.share/100,you=pool*t.held/UNITS,inv=pool-you,keep=amt-pool;
+  const repay=Math.min(t.loan,Math.round((keep+you)*0.25));t.loan-=repay;
+  const net=keep+you-repay;
+  S.sim={amt,pool,you,inv,held:t.held,repay,net};t.paid+=pool;S.bal+=net;S.earn+=amt;S.n+=1;
+  const b=BRANDS[(S.extra.length)%BRANDS.length];S.extra.unshift({name:b,sub:'Kilele Media · settled',amt});
+  log(1,'Settlement received',b+' · '+K(amt));
+  log(2,'RevenueSplitter paid holders',K(pool)+' to '+N(UNITS)+' units'+(inv?' · '+K(inv)+' to investors':''));
+  render();toast('<b>Settled.</b> '+K(net)+' to your M-PESA. Your record grew to '+S.n+' campaigns.')}
+
+/* ---------- chrome ---------- */
+function toast(h,ms){const t=$('#toast');t.innerHTML=h;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),ms||3400)}
+function busy(txt,ms,fn){$('#busyt').textContent=txt;$('#busy').classList.add('on');setTimeout(()=>{$('#busy').classList.remove('on');fn();save()},ms)}
+function openSheet(h){$('#sheet').innerHTML=h;$('#sheet').classList.add('on');$('#bg').classList.add('on')}
+function closeSheet(){$('#sheet').classList.remove('on');$('#bg').classList.remove('on')}
+function code(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';return 'TK'+Array.from({length:8},()=>a[Math.floor(Math.random()*a.length)]).join('')}
+function ledgerHTML(){return S.log.length?S.log.map(e=>`<div class="ev"><span class="day">Day ${e.day}</span><div class="lay l${e.layer}">${['','Layer 1 · Verified income','Layer 2 · Creator token','Layer 3 · Financial services'][e.layer]}</div><b>${e.title}</b><small>${e.sub}</small></div>`).join('')
+  :'<div class="small">Nothing yet. Start the demo and events appear here.</div>'}
+function showLedger(){openSheet(`<div class="grip"></div><h3>Early Pay ledger</h3><div class="s" style="margin-bottom:12px">The verified income record the token is built on.</div>${ledgerHTML()}`)}
+
+const NAVS={creator:[['home','⌂','Home'],['earnings','◫','Earnings'],['token','◎','Token']],agency:[['approvals','✓','Approvals'],['payouts','⇄','Payouts']]};
+function render(scrollTop){
+  $('#rc').classList.toggle('on',S.role==='creator');$('#ra').classList.toggle('on',S.role==='agency');
+  let name=cur();
+  if(S.role==='creator'&&!S.opted)name='join';
+  if(name==='token')name=S.tok?'mytoken':'mint';
+  const v=V[name]();
+  $('#hdr').innerHTML=`${v.back?'<button class="bk" onclick="back()">‹</button>':''}<h1>${v.title}</h1>`;
+  const m=$('#view');m.innerHTML=`<div class="fade">${v.body}</div>`;if(scrollTop)m.scrollTop=0;
+  const r=R();
+  $('#nav').style.display=v.nonav?'none':'flex';
+  $('#nav').innerHTML=NAVS[S.role].map(([k,i,l])=>`<button class="${r.tab===k?'on':''}" onclick="tab('${k}')"><i>${i}</i>${l}</button>`).join('');
+  if(v.after)v.after();
+  m.querySelectorAll('input[type=range]').forEach(fill);
+  const h=hint();$('#hint').innerHTML=`<div class="dot"></div><span>${h.t}</span>${h.a?'<button id="ha">'+h.a.l+'</button>':''}`;
+  if(h.a)$('#ha').onclick=h.a.f;
+  $('#lg').innerHTML=ledgerHTML();
+  save();
+}
+function start(){S.started=true;$('#login').classList.add('gone');render(true)}
+function resetAll(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}S=fresh();closeSheet();$('#login').classList.remove('gone');render(true)}
+
+/* QR to this page, for judges to open it on their phones */
+(function(){try{const q=qrcode(0,'M');q.addData(location.origin+location.pathname);q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){const b=$('#qr');if(b){b.previousElementSibling.style.display='none';b.style.display='none'}}})();
+
+/* storyboard states for documentation: index.html#s=name[&bare] */
+const PRESET={
+  join:s=>{},
+  home:s=>{s.opted=true;s.camp='confirmed';s.earn+=FEE;s.n++},
+  offer:s=>{PRESET.home(s);s.nav.creator.stack=['offer']},
+  accept:s=>{PRESET.home(s);s.nav.creator.stack=['offer','accept']},
+  paid:s=>{PRESET.home(s);s.camp='paid';s.bal+=ADV;s.nav.creator.stack=['track']},
+  earnings:s=>{PRESET.home(s);s.camp='settled';s.bal+=ADV;s.run=true;s.day=60;s.nav.creator.tab='earnings'},
+  mint:s=>{PRESET.earnings(s);s.nav.creator.tab='token'},
+  token:s=>{PRESET.mint(s);const v=valuation(20,3,s.earn);s.tok={share:20,years:3,price:v.price,held:UNITS,loan:0,paid:0}},
+  approvals:s=>{s.opted=true;s.role='agency'},
+  payouts:s=>{PRESET.paid(s);s.role='agency';s.nav.agency.tab='payouts'}
+};
+(function(){const q=new URLSearchParams(location.hash.slice(1));if(q.has('bare'))document.body.classList.add('bare');
+  const n=q.get('s');
+  if(n&&PRESET[n]){STORY=true;S=fresh();S.started=true;PRESET[n](S);$('#login').classList.add('gone');render(true);return}
+  load();if(S.started)$('#login').classList.add('gone');render(true)})();
+</script>
+</body>
+</html>

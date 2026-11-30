@@ -34,3 +34,6 @@ Static site: publish the repo root. `netlify.toml` already sets this.
 - `index.html` — the prototype (self-contained)
 - `qr-code.png`, `qr-code.svg` — QR code to the live site
 - `app.js`, `styles.css`, `images/`, `scan-poster.*` — assets from the earlier Arena demo, not used by the current `index.html`
+
+## Tokenize (Early Pay) prototype
+The M-PESA Tokenize Early Pay prototype is served from the same site at **`/tokenize/`** (`tokenize/index.html`, copied from the TOKENIZE repo). Storyboard states work the same way, e.g. `/tokenize/#s=offer`. Its demo progress is saved under its own browser key, so it does not affect the Arena demo.
