@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ZiiDi Trader · Copy Trading</title>
 <style>
+.login{position:absolute;inset:0;z-index:60;background:#111;display:flex;flex-direction:column;transition:opacity .35s}
+.login.gone{opacity:0;pointer-events:none}
+.login .lmid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:40%}
+.zlogo{display:flex;align-items:flex-start;gap:10px}
+.zlogo .zb{background:#2e7d3a;color:#0f1a12;font-weight:900;font-size:34px;line-height:1;padding:6px 10px 4px;letter-spacing:-1px}
+.zlogo .zt{color:#2e8a3e;font-weight:800;font-size:38px;line-height:1.1}
+.zlogo .zp{color:#2e8a3e;font-size:12px;margin:4px 0 0 8px;line-height:1.1}.zlogo .zp b{display:block;font-size:19px;font-weight:900}
+.login .welc{letter-spacing:2.5px;font-weight:600;font-size:17px;margin:26px 0 18px}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid #1e3a24;border-top-color:var(--gt);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.login .lstat{color:var(--mut);font-size:15px;margin-top:16px;letter-spacing:.5px}
+.login .lbot{padding:0 20px calc(28px + env(safe-area-inset-bottom));opacity:0;transform:translateY(12px);transition:.4s}
+.login.ready .lbot{opacity:1;transform:none}
 :root{--bg:#111;--card:#1e1e1e;--card2:#272727;--line:#333;--txt:#fff;--mut:#9b9b9b;--g:#2da44a;--gt:#3fdc6b;--r:#ff4560;--blue:#0a64ff;--gold:#e8b931}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 35%,#2f7a47 0%,#1b4a2c 38%,#0c2415 75%,#07150d 100%) fixed;color:var(--txt);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:.02em}
@@ -146,6 +158,16 @@ body.bare .phone{box-shadow:none;border-radius:0;max-height:none;height:820px!im
     <div class="sheetbg" id="bg" onclick="closeSheet()"></div>
     <div class="sheet" id="sheet"></div>
     <div class="toast" id="toast"></div>
+    <div class="login" id="login">
+      <header><h1>ZiiDi Trader</h1><div class="capsule">•••<i></i>⊗</div></header>
+      <div class="lmid">
+        <div class="zlogo"><div><div class="zb">ZiiDi</div><div class="zp">powered by<b>M-PESA</b></div></div><div class="zt">Trader</div></div>
+        <div class="welc">WELCOME TO ZIIDI TRADER</div>
+        <div class="spin" id="lspin"></div>
+        <div class="lstat" id="lstat">Checking your account…</div>
+      </div>
+      <div class="lbot"><button class="btn" id="lgo" onclick="doLogin()">Log in</button><div class="mut" style="text-align:center;font-size:12.5px;margin-top:10px">Secured by your M-PESA account</div></div>
+    </div>
   </div>
 </div>
 
@@ -234,7 +256,10 @@ function go(tab){S.tab=tab;S.stack=[];render();}
 function push(p){S.stack.push(p);render();}
 function back(){S.stack.pop();render();}
 function toggleHL(){document.body.classList.toggle('hl')}
-function resetAll(){S=fresh();closeSheet();render();}
+function showLogin(){const l=$('#login');l.classList.remove('gone','ready');$('#lspin').style.display='';$('#lstat').textContent='Checking your account…';$('#lstat').style.color='';
+  setTimeout(()=>{$('#lspin').style.display='none';$('#lstat').textContent='✓ Account found';$('#lstat').style.color='var(--gt)';l.classList.add('ready');},1500);}
+function doLogin(){$('#login').classList.add('gone');S.tab='home';S.stack=[];render();}
+function resetAll(){S=fresh();closeSheet();render();showLogin();}
 function openSheet(h){$('#sheet').innerHTML=`<div class="grip"></div>`+h;$('#sheet').classList.add('on');$('#bg').classList.add('on');}
 function closeSheet(){$('#sheet').classList.remove('on');$('#bg').classList.remove('on');}
 
@@ -260,8 +285,6 @@ function vHome(){const pv=portVal();
   <div class="card" style="padding:20px"><div class="mut">Your portfolio value</div><div style="font-size:32px;font-weight:700;margin:4px 0 14px">${K2(pv)} <span style="font-size:20px">🙈</span></div><div style="border-top:1px solid #333;padding-top:12px;display:flex;justify-content:space-between;align-items:center"><span class="mut" style="font-size:14px">Value ${pv?'updated':'Unchanged'} : ${K2(pv-S.copies.reduce((s,c)=>s+c.amount,0))}</span><span style="background:var(--blue);padding:5px 22px;border-radius:12px;font-size:13px">0.00%</span></div></div>
   <div class="isnew" style="border-radius:16px;margin-top:6px"><div class="h2">Top traders ${NEW}<small onclick="S.trade='copy';go('trade')" style="cursor:pointer;color:var(--gt)">See all ›</small></div>
   <div class="scroller">${bySkill.slice(0,4).map(topCard).join('')}</div></div>
-  <div class="h2">IPO opportunities<small>Swipe to explore</small></div>
-  <div class="card" style="border:1px solid #1f4d2c"><div style="display:flex;justify-content:space-between"><b style="font-size:19px">Quickmart Ltd</b><span class="mut" style="background:#2c2c2c;padding:5px 14px;border-radius:14px;font-size:13px">Closed</span></div><div class="mut" style="margin:4px 0 12px">QMRT</div><div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #2c2c2c"><span>Offer price</span><b>KSH 7.50</b></div><div style="color:var(--gt);font-weight:600;margin-top:6px">View offer ›</div></div>
   <div class="mut" style="margin:14px 2px">Your watchlist is empty!</div><button class="btn" onclick="go('trade')">Create Your Watchlist</button>`;}
 
 /* ---------- TRADE ---------- */
@@ -488,7 +511,7 @@ function simMonth(){let r=rng(Date.now()%2147483000+1);
 
 render();
 /* storyboard states for documentation: index.html#s=name[&bare] */
-(function(){const q=new URLSearchParams(location.hash.slice(1));if(q.has('bare'))document.body.classList.add('bare');const n=q.get('s');if(!n)return;
+(function(){const q=new URLSearchParams(location.hash.slice(1));if(q.has('bare'))document.body.classList.add('bare');const n=q.get('s');if(!n){showLogin();return;}$('#login').classList.add('gone');if(n==='login'){$('#login').classList.remove('gone');showLogin();return;}
  const aisha=()=>{S.copies=[{id:2,amount:8359,stop:20,pl:2.1,paused:false,b:basket(TR[2],10000)}];};
  const st={
   home(){go('home')},
