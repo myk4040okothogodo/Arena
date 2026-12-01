@@ -412,7 +412,7 @@ V.mytoken=()=>{const t=S.tok,sold=UNITS-t.held,mx=sellMax();S.sell=Math.min(S.se
     <button class="btn ghost" id="sellb" onclick="sellSheet()" ${S.sell?'':'disabled'}>Sell for ${K(S.sell*t.price)}</button>
     <div class="s">You keep at least half your token.</div>`:`<div class="s">You've sold all you can: you keep at least half, plus anything locked as collateral.</div>`}
   </div>
-  <div class="card"><div class="row"><div class="mid t">Borrow against it</div><div class="s" style="margin:0">up to 30% of what you keep</div></div>
+  <div class="card"><div class="t">Borrow against it</div><div class="s">Up to 30% of the value you keep</div>
     ${t.loan?`<div class="ln" style="margin-top:8px"><span>Loan outstanding</span><span>${K(t.loan)}</span></div><div class="s">Repaid from your share of each settlement. ${N(lockedUnits())} units locked in the vault.</div>`:''}
     <div class="row" style="margin-top:8px"><div class="mid s" style="margin:0">Available</div><div class="t" style="font-size:24px;font-weight:800">${K(borrowAvail())}</div></div>
     <button class="btn ghost" style="margin-top:12px" onclick="borrowSheet()" ${borrowAvail()?'':'disabled'}>Borrow ${K(borrowAvail())}</button>
